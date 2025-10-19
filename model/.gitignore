@@ -1,0 +1,26 @@
+# Ignore data files
+/loan_data.csv
+/bank_transactions.csv
+
+
+# Ignore Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# Ignore environment files
+.env
+.venv/
+env/
+venv/
+
+# Ignore logs and outputs
+*.log
+*.out
+
+# Ignore system files
+.DS_Store
+Thumbs.db

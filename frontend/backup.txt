@@ -1,0 +1,233 @@
+import { useState } from "react";
+
+export default function App() {
+  const [form, setForm] = useState({
+    Transaction_Amount: "",
+    Transaction_Type: "",
+    Account_Balance: "",
+    Device_Type: "",
+    Location: "",
+    IP_Address_Flag: 0,
+    Daily_Transaction_Count: "",
+    Avg_Transaction_Amount_7d: "",
+    Failed_Transaction_Count_7d: "",
+    Card_Type: "",
+    Card_Age: "",
+    Authentication_Method: "",
+  });
+
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const transactionTypes = ["POS", "ATM Withdrawal", "Online", "Bank Transfer"];
+  const deviceTypes = ["Mobile", "Laptop", "Tablet"];
+  const cardTypes = ["Visa", "Mastercard", "Amex", "Discover"];
+  const authMethods = ["PIN", "Password", "OTP", "Biometric"];
+  const locations = ["New York", "London", "Mumbai", "Sydney", "Tokyo"];
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setResult(null);
+
+    try {
+      const res = await fetch("http://127.0.0.1:8000/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json();
+      console.log(data)
+      setResult(data);
+    } catch (error) {
+      console.error(error);
+      alert("Error connecting to server");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center p-6">
+      <h1 className="text-3xl font-bold text-gray-800 mb-6">
+        💳 Credit Card Fraud Detection
+      </h1>
+
+      <form
+        onSubmit={handleSubmit}
+        className="grid grid-cols-2 gap-4 bg-white p-6 rounded-2xl shadow-md w-full max-w-3xl"
+      >
+        <input
+          type="number"
+          name="Transaction_Amount"
+          placeholder="Transaction Amount"
+          value={form.Transaction_Amount}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        />
+
+        <select
+          name="Transaction_Type"
+          value={form.Transaction_Type}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        >
+          <option value="">Select Transaction Type</option>
+          {transactionTypes.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+
+        <input
+          type="number"
+          name="Account_Balance"
+          placeholder="Account Balance"
+          value={form.Account_Balance}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        />
+
+        <select
+          name="Device_Type"
+          value={form.Device_Type}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        >
+          <option value="">Select Device Type</option>
+          {deviceTypes.map((d) => (
+            <option key={d}>{d}</option>
+          ))}
+        </select>
+
+        <select
+          name="Location"
+          value={form.Location}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        >
+          <option value="">Select Location</option>
+          {locations.map((l) => (
+            <option key={l}>{l}</option>
+          ))}
+        </select>
+
+        <input
+          type="number"
+          name="IP_Address_Flag"
+          placeholder="IP Address Flag (0 or 1)"
+          value={form.IP_Address_Flag}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        />
+
+        <input
+          type="number"
+          name="Daily_Transaction_Count"
+          placeholder="Daily Transaction Count"
+          value={form.Daily_Transaction_Count}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        />
+
+        <input
+          type="number"
+          name="Avg_Transaction_Amount_7d"
+          placeholder="Avg Transaction Amount (7d)"
+          value={form.Avg_Transaction_Amount_7d}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        />
+
+        <input
+          type="number"
+          name="Failed_Transaction_Count_7d"
+          placeholder="Failed Transactions (7d)"
+          value={form.Failed_Transaction_Count_7d}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        />
+
+        <select
+          name="Card_Type"
+          value={form.Card_Type}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        >
+          <option value="">Select Card Type</option>
+          {cardTypes.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+
+        <input
+  type="number"
+  name="Card_Age"
+  placeholder="Card Age (months)"
+  value={form.Card_Age}
+  onChange={handleChange}
+  className="border p-2 rounded-lg"
+  required
+/>
+
+
+        <select
+          name="Authentication_Method"
+          value={form.Authentication_Method}
+          onChange={handleChange}
+          className="border p-2 rounded-lg"
+          required
+        >
+          <option value="">Select Authentication</option>
+          {authMethods.map((a) => (
+            <option key={a}>{a}</option>
+          ))}
+        </select>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="col-span-2 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700"
+        >
+          {loading ? "Predicting..." : "Predict Fraud Risk"}
+        </button>
+      </form>
+
+      {result && (
+        <div className="mt-6 p-4 bg-white rounded-xl shadow-md w-full max-w-md text-center">
+          <h2 className="text-xl font-semibold text-gray-800 mb-2">
+            Prediction Result
+          </h2>
+          <p className="text-lg">
+            Fraud Probability:{" "}
+            <span
+              className={`font-bold ${
+                result.fraud_probability > 0.6
+                  ? "text-red-600"
+                  : result.fraud_probability > 0.3
+                  ? "text-yellow-500"
+                  : "text-green-600"
+              }`}
+            >
+              {(result.Fraud_Probability* 100)}%
+            </span>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
